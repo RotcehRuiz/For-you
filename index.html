@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 🤍</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    background: #f8f6f2;
+    color: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Loader */
+#loader {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: #f8f6f2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 1s ease;
+}
+
+.loader-content {
+    text-align: center;
+}
+
+.line {
+    width: 120px;
+    height: 1px;
+    background: #1a1a1a;
+    margin: 15px auto 0;
+    animation: loadingLine 2s infinite;
+}
+
+@keyframes loadingLine {
+    0% { width: 0; opacity: 0; }
+    50% { width: 120px; opacity: 1; }
+    100% { width: 0; opacity: 0; }
+}
+
+.container {
+    max-width: 360px;
+    padding: 20px;
+}
+
+input {
+    padding: 12px;
+    border: none;
+    border-bottom: 1px solid #aaa;
+    background: transparent;
+    font-size: 18px;
+    text-align: center;
+    outline: none;
+}
+
+button {
+    margin-top: 25px;
+    padding: 10px 28px;
+    border: 1px solid #1a1a1a;
+    background: transparent;
+    font-size: 15px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: #1a1a1a;
+    color: white;
+}
+
+.hidden { display: none; }
+
+.fade {
+    animation: fadeIn 1.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.photo {
+    margin-top: 22px;
+    width: 230px;
+    border-radius: 16px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+    opacity: 0;
+    animation: fadeIn 2s ease forwards;
+    animation-delay: 1.5s;
+}
+
+.chinese {
+    display: block;
+    margin-top: 20px;
+    font-size: 17px;
+    opacity: 0;
+    animation: fadeInChinese 3s ease forwards;
+    animation-delay: 3s;
+}
+
+@keyframes fadeInChinese {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Loader -->
+<div id="loader">
+    <div class="loader-content">
+        <p>Loading something special for you…</p>
+        <div class="line"></div>
+    </div>
+</div>
+
+<div class="container">
+
+    <div id="step1">
+        <p>Enter the password 🤍</p>
+        <input type="text" id="keyInput" placeholder="...">
+    </div>
+
+    <div id="step2" class="hidden">
+        <p>Will you be my Valentine?</p>
+        <button onclick="accept()">Yes</button>
+        <button id="noBtn">No</button>
+    </div>
+
+    <div id="finalYes" class="hidden">
+        <p>
+            I will always choose you.<br>
+            In every lifetime.
+            <span class="chinese">如果有来生，我还是会找到你。</span>
+        </p>
+        <img src="photo.png" class="photo">
+    </div>
+
+    <div id="finalNo" class="hidden">
+        <img src="sticker.png" width="150"><br>
+        <p>I’ll keep choosing you anyway. I love you.</p>
+    </div>
+
+</div>
+
+<canvas id="petals"></canvas>
+
+<audio id="bgMusic">
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const input = document.getElementById("keyInput");
+const step1 = document.getElementById("step1");
+const step2 = document.getElementById("step2");
+const finalYes = document.getElementById("finalYes");
+const finalNo = document.getElementById("finalNo");
+const noBtn = document.getElementById("noBtn");
+const music = document.getElementById("bgMusic");
+
+let noClicks = 0;
+let originalTitle = document.title;
+let musicStarted = false;
+
+/* Loader fade out */
+window.addEventListener("load", () => {
+    const loader = document.getElementById("loader");
+    loader.style.opacity = "0";
+    setTimeout(() => {
+        loader.style.display = "none";
+    }, 1000);
+});
+
+/* Password */
+input.addEventListener("input", () => {
+    if (input.value.trim() === "🫡") {
+        step1.classList.add("hidden");
+        step2.classList.remove("hidden");
+        step2.classList.add("fade");
+    }
+});
+
+/* Yes */
+function accept() {
+    step2.classList.add("hidden");
+    finalYes.classList.remove("hidden");
+    finalYes.classList.add("fade");
+
+    document.title = "You said Yes 🤍";
+    originalTitle = "You said Yes 🤍";
+
+    startPetals();
+    fadeInMusic();
+}
+
+/* Cinematic fade-in music */
+function fadeInMusic() {
+    music.volume = 0;
+    music.play();
+    musicStarted = true;
+
+    let volume = 0;
+    const target = 0.6;
+    const step = 0.02;
+    const interval = 200;
+
+    const fade = setInterval(() => {
+        if (volume < target) {
+            volume += step;
+            music.volume = volume;
+        } else {
+            clearInterval(fade);
+        }
+    }, interval);
+}
+
+/* No button logic */
+noBtn.addEventListener("click", () => {
+    noClicks++;
+
+    if (noClicks === 1) {
+        noBtn.textContent = "Are you sure? (Press again if your answer is no)";
+    } else if (noClicks === 2) {
+        noBtn.textContent = "Are you really sure? (Press again if you truly mean no)";
+    } else {
+        step2.classList.add("hidden");
+        finalNo.classList.remove("hidden");
+        finalNo.classList.add("fade");
+
+        document.title = "I’ll still choose you.";
+        originalTitle = "I’ll still choose you.";
+
+        startPetals();
+    }
+});
+
+/* Tab visibility */
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden) {
+        document.title = "Come back 🤍";
+        if (musicStarted) music.pause();
+    } else {
+        document.title = originalTitle;
+        if (musicStarted) fadeInMusic();
+    }
+});
+
+/* Petals */
+const canvas = document.getElementById("petals");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let petals = [];
+
+function createPetal() {
+    petals.push({
+        x: Math.random() * canvas.width,
+        y: 0,
+        size: Math.random() * 6 + 4,
+        speed: Math.random() * 2 + 1
+    });
+}
+
+function drawPetals() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    petals.forEach(p => {
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(255,182,193,0.8)";
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        p.y += p.speed;
+    });
+
+    petals = petals.filter(p => p.y < canvas.height);
+}
+
+function startPetals() {
+    setInterval(() => {
+        createPetal();
+        drawPetals();
+    }, 40);
+}
+</script>
+
+</body>
+</html>
